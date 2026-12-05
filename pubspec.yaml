@@ -61,6 +61,12 @@ flutter:
   assets:
     - .env
     - assets/images/
+    # Dibuat oleh Fauzan Azura NRP 5026241161
+    - assets/images/common/
+    - assets/images/splash/
+    - assets/images/nutrisight/
+    - assets/images/promo/
+    # -----------------------------------------------------------------------------
 
   # Dibuat oleh M Erfan Zidni NRP 5026241177
   # Font Manrope (lisensi SIL OFL), dipakai NutriCareText di design_tokens.dart.

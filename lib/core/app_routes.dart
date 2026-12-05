@@ -14,6 +14,14 @@ abstract final class AppRoutes {
   /// Login Ahli Gizi (Ahli Gizi/03-masuk), PIC Fairuz.
   static const loginAhliGizi = '/ahli-gizi/masuk';
 
+  // Dibuat oleh Fauzan Azura NRP 5026241161
+  /// Notifikasi (11-notifikasi), PIC Hasna. Dipanggil dari header NutriSight.
+  static const notifikasi = '/notifikasi';
+
+  /// Profile Page (22-profile), PIC Fabian. Dipanggil dari avatar header.
+  static const profil = '/profil';
+  // ---------------------------------------------------------------------------
+
   static Route<void> onUnknownRoute(RouteSettings settings) {
     return MaterialPageRoute<void>(
       settings: settings,

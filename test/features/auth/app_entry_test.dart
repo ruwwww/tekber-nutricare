@@ -26,6 +26,12 @@ void main() {
         child: const NutriCareApp(),
       ),
     );
+    // Dibuat oleh Fauzan Azura NRP 5026241161
+    // Splash (Fauzan) tampil dulu sebelum Login.
+    await tester.pump(const Duration(milliseconds: 1200)); // animasi logo
+    await tester.pump(const Duration(milliseconds: 1000)); // jeda splash
+    await tester.pumpAndSettle();
+    // -------------------------------------------------------------------------
     expect(find.text('Selamat datang kembali'), findsOneWidget);
 
     // Akun demo Supabase lokal juga harus lolos validasi form.

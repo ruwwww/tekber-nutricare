@@ -12,6 +12,9 @@ import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/auth/services/in_memory_auth_service.dart';
 // -----------------------------------------------------------------------------
+// Dibuat oleh Fauzan Azura NRP 5026241161
+import 'features/splash/pages/splash_page.dart';
+// -----------------------------------------------------------------------------
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +43,10 @@ class NutriCareApp extends StatelessWidget {
       theme: buildAppTheme(),
       // Dibuat oleh M Erfan Zidni NRP 5026241177
       // Aplikasi mulai dari Login Akun (sampai Splash/Onboarding selesai).
-      home: const LoginScreen(),
+      // Dibuat oleh Fauzan Azura NRP 5026241161
+      // Splash tampil dulu, lalu pindah ke Login Akun.
+      home: SplashPage(nextPage: (context) => const LoginScreen()),
+      // -----------------------------------------------------------------------
       routes: {
         // Sementara langsung ke AppShell. Fabian: ganti dengan BiodataScreen.
         AppRoutes.biodata: (_) => const AppShell(),

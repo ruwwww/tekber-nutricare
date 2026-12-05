@@ -10,6 +10,15 @@ import 'features/nutriplate/data/in_memory_nutriplate_repository.dart';
 import 'features/nutriplate/data/nutriplate_repository.dart';
 import 'features/nutriplate/data/supabase_nutriplate_repository.dart';
 import 'features/nutriplate/pages/nutriplate_page.dart';
+// Dibuat oleh Fauzan Azura NRP 5026241161
+import 'features/nutrisight/data/in_memory_nutrisight_repository.dart';
+import 'features/nutrisight/data/nutrisight_repository.dart';
+import 'features/nutrisight/data/supabase_nutrisight_repository.dart';
+import 'features/nutrisight/pages/nutrisight_page.dart';
+import 'features/promo/data/in_memory_promo_repository.dart';
+import 'features/promo/data/promo_repository.dart';
+import 'features/promo/data/supabase_promo_repository.dart';
+// -----------------------------------------------------------------------------
 import 'features/tracking/pages/food_diary_page.dart';
 
 // Shell navigasi SEMENTARA (NavigationBar) sampai shell resmi dibuat.
@@ -17,11 +26,19 @@ import 'features/tracking/pages/food_diary_page.dart';
 class AppShell extends StatefulWidget {
   final NutriPlateRepository? nutriPlateRepository;
   final ConsultationRepository? consultationRepository;
+  // Dibuat oleh Fauzan Azura NRP 5026241161
+  final NutriSightRepository? nutriSightRepository;
+  final PromoRepository? promoRepository;
+  // ---------------------------------------------------------------------------
 
   const AppShell({
     super.key,
     this.nutriPlateRepository,
     this.consultationRepository,
+    // Dibuat oleh Fauzan Azura NRP 5026241161
+    this.nutriSightRepository,
+    this.promoRepository,
+    // -------------------------------------------------------------------------
   });
 
   @override
@@ -43,6 +60,23 @@ class _AppShellState extends State<AppShell> {
           ? SupabaseConsultationRepository()
           : InMemoryConsultationRepository());
 
+  // Dibuat oleh Fauzan Azura NRP 5026241161
+  late final NutriSightRepository _nutriSightRepo =
+      widget.nutriSightRepository ??
+      (AppConfig.useSupabase
+          ? SupabaseNutriSightRepository()
+          : InMemoryNutriSightRepository());
+
+  late final PromoRepository _promoRepo =
+      widget.promoRepository ??
+      (AppConfig.useSupabase
+          ? SupabasePromoRepository()
+          : InMemoryPromoRepository());
+
+  // Urutan tab: 0 Food Diary, 1 NutriPlate, 2 Dokter, 3 Record, 4 NutriSight.
+  void _pindahTab(int index) => setState(() => _index = index);
+  // ---------------------------------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     final pages = [
@@ -50,6 +84,14 @@ class _AppShellState extends State<AppShell> {
       NutriPlatePage(repository: _nutriPlateRepo),
       DokterPage(repository: _consultationRepo),
       ConsultationRecordPage(repository: _consultationRepo),
+      // Dibuat oleh Fauzan Azura NRP 5026241161
+      NutriSightPage(
+        repository: _nutriSightRepo,
+        promoRepository: _promoRepo,
+        onBukaNutriPlate: () => _pindahTab(1),
+        onBukaDokter: () => _pindahTab(2),
+      ),
+      // -----------------------------------------------------------------------
     ];
 
     return Scaffold(
@@ -78,6 +120,13 @@ class _AppShellState extends State<AppShell> {
             selectedIcon: Icon(Icons.event_note_rounded),
             label: 'Record',
           ),
+          // Dibuat oleh Fauzan Azura NRP 5026241161
+          NavigationDestination(
+            icon: Icon(Icons.newspaper_outlined),
+            selectedIcon: Icon(Icons.newspaper_rounded),
+            label: 'NutriSight',
+          ),
+          // -------------------------------------------------------------------
         ],
       ),
     );
