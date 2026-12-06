@@ -52,7 +52,9 @@ void main() {
 
       expect(find.byType(ArtikelDetailPage), findsNothing);
       final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(bar.selectedIndex, 1);
+      // Dibuat oleh Fabian NRP <5026241087>
+      // Tab Home ditambahkan di posisi pertama, jadi NutriPlate = indeks 2.
+      expect(bar.selectedIndex, 2);
       expect(find.byType(NutriPlatePage), findsOneWidget);
     },
   );

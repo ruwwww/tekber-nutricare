@@ -23,6 +23,10 @@ import 'features/splash/pages/splash_page.dart';
 import 'features/notifikasi/pages/notifikasi_page.dart';
 import 'features/tracking/pages/calorie_scan_page.dart';
 // -----------------------------------------------------------------------------
+// Dibuat oleh Fabian NRP <5026241087>
+import 'features/profile/pages/biodata_page.dart';
+import 'features/profile/pages/profile_page.dart';
+// -----------------------------------------------------------------------------
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,9 +60,20 @@ class NutriCareApp extends StatelessWidget {
           ? const ExpertPortal()
           : SplashPage(nextPage: (context) => const LoginScreen()),
       routes: {
-        AppRoutes.biodata: (_) => const AppShell(),
+        // Dibuat oleh Fabian NRP <5026241087>
+        // Biodata (09) tampil setelah pilih peran; setelah tersimpan masuk
+        // ke AppShell. Pengguna dengan biodata lengkap langsung ke AppShell.
+        AppRoutes.biodata: (_) => BiodataPage(
+          onSelesai: (context) => Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const AppShell()),
+          ),
+        ),
+        // Profile Page (22), dibuka dari avatar di header.
+        AppRoutes.profil: (_) => const ProfilePage(),
+        // -------------------------------------------------------------------
         AppRoutes.loginAhliGizi: (_) => const LoginScreen(expert: true),
         '/ahli-gizi/pasien': (_) => const ExpertPortal(),
+        // Dibuat oleh Azizah Alhasna NRP 5026241186
         AppRoutes.notifikasi: (_) => const NotifikasiPage(),
         AppRoutes.calorieScan: (_) => const CalorieScanPage(),
       },

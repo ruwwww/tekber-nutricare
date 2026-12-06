@@ -9,6 +9,10 @@ import 'package:nutricare/features/auth/providers/auth_provider.dart';
 import 'package:nutricare/features/auth/screens/login_screen.dart';
 import 'package:nutricare/features/auth/services/auth_service.dart';
 import 'package:nutricare/features/auth/services/in_memory_auth_service.dart';
+// Dibuat oleh Fabian NRP <5026241087>
+import 'package:nutricare/features/profile/data/in_memory_profil_repository.dart';
+import 'package:nutricare/features/profile/pages/biodata_page.dart';
+// -----------------------------------------------------------------------------
 import 'package:nutricare/main.dart';
 import 'package:provider/provider.dart';
 
@@ -19,6 +23,8 @@ void main() {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+    // Dibuat oleh Fabian NRP <5026241087>
+    resetProfilMemoryBersama();
 
     await tester.pumpWidget(
       ChangeNotifierProvider(
@@ -39,6 +45,25 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'demo-nutricare-123');
     await tapAndSettle(tester, find.widgetWithText(FilledButton, 'Masuk'));
     await tapAndSettle(tester, find.widgetWithText(FilledButton, 'Masuk sebagai mahasiswa'));
+
+    // Dibuat oleh Fabian NRP <5026241087>
+    // Setelah pilih peran, mahasiswa mengisi Biodata dulu sebelum AppShell.
+    expect(find.byType(BiodataPage), findsOneWidget);
+    final cek = find.byKey(const ValueKey('cek-persetujuan'));
+    await tester.scrollUntilVisible(
+      cek,
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tapAndSettle(tester, cek);
+    final simpan = find.byKey(const ValueKey('tombol-simpan'));
+    await tester.scrollUntilVisible(
+      simpan,
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tapAndSettle(tester, simpan);
+    // -------------------------------------------------------------------------
 
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);

@@ -23,9 +23,12 @@ import 'features/promo/data/supabase_promo_repository.dart';
 // Tab pertama memakai Nutri Track (desain 12) menggantikan Food Diary lama.
 import 'features/tracking/pages/nutri_track_page.dart';
 // -----------------------------------------------------------------------------
+// Dibuat oleh Fabian NRP <5026241087>
+import 'features/home/pages/home_page.dart';
+// -----------------------------------------------------------------------------
 
 // Shell navigasi SEMENTARA (NavigationBar) sampai shell resmi dibuat.
-// Tab pertama: Nutri Track (pengganti halaman Food Diary lama).
+// Tab pertama: Home (Fabian), lalu Nutri Track (pengganti Food Diary lama).
 class AppShell extends StatefulWidget {
   final NutriPlateRepository? nutriPlateRepository;
   final ConsultationRepository? consultationRepository;
@@ -76,15 +79,43 @@ class _AppShellState extends State<AppShell> {
           ? SupabasePromoRepository()
           : InMemoryPromoRepository());
 
-  // Urutan tab: 0 Nutri Track, 1 NutriPlate, 2 Dokter, 3 Record, 4 NutriSight.
-  void _pindahTab(int index) => setState(() => _index = index);
+  // Urutan tab: 0 Home, 1 Nutri Track, 2 NutriPlate, 3 Dokter, 4 Record,
+  // 5 NutriSight.
+  void _pindahTab(int index) => setState(() {
+    _index = index;
+    // Dibuat oleh Fabian NRP <5026241087>
+    if (index == 0) _homeRefresh++;
+  });
+
+  // Dibuat oleh Fabian NRP <5026241087>
+  // Dinaikkan setiap tab Home dibuka supaya Home memuat ulang datanya.
+  int _homeRefresh = 0;
+  // Dinaikkan setelah Home mencatat menu, supaya Nutri Track dimuat ulang.
+  int _trackRefresh = 0;
   // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     final pages = [
+      // Dibuat oleh Fabian NRP <5026241087>
+      HomePage(
+        nutriPlateRepository: _nutriPlateRepo,
+        consultationRepository: _consultationRepo,
+        nutriSightRepository: _nutriSightRepo,
+        refreshSignal: _homeRefresh,
+        onCatatanBaru: () => setState(() => _trackRefresh++),
+        onBukaNutriTrack: () => _pindahTab(1),
+        onBukaNutriPlate: () => _pindahTab(2),
+        onBukaDokter: () => _pindahTab(3),
+        onBukaRecord: () => _pindahTab(4),
+        onBukaNutriSight: () => _pindahTab(5),
+      ),
+      // -----------------------------------------------------------------------
       // Dibuat oleh Azizah Alhasna NRP 5026241186
-      NutriTrackPage(onBukaNutriPlate: () => _pindahTab(1)),
+      NutriTrackPage(
+        key: ValueKey('nutri-track-$_trackRefresh'),
+        onBukaNutriPlate: () => _pindahTab(2),
+      ),
       // -----------------------------------------------------------------------
       NutriPlatePage(repository: _nutriPlateRepo),
       DokterPage(repository: _consultationRepo),
@@ -93,8 +124,8 @@ class _AppShellState extends State<AppShell> {
       NutriSightPage(
         repository: _nutriSightRepo,
         promoRepository: _promoRepo,
-        onBukaNutriPlate: () => _pindahTab(1),
-        onBukaDokter: () => _pindahTab(2),
+        onBukaNutriPlate: () => _pindahTab(2),
+        onBukaDokter: () => _pindahTab(3),
       ),
       // -----------------------------------------------------------------------
     ];
@@ -103,8 +134,15 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: _pindahTab,
         destinations: const [
+          // Dibuat oleh Fabian NRP <5026241087>
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          // -------------------------------------------------------------------
           // Dibuat oleh Azizah Alhasna NRP 5026241186
           NavigationDestination(
             icon: Icon(Icons.edit_note_outlined),
