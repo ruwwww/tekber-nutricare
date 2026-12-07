@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/foto.dart';
 import '../../../core/design_tokens.dart';
 import '../../../core/format.dart';
 import '../../../core/widgets/app_states.dart';
@@ -487,7 +488,8 @@ class _KartuAktif extends StatelessWidget {
             const SizedBox(height: NutriCareSpacing.sm),
             Row(
               children: [
-                const FotoPlaceholder(
+                FotoPlaceholder(
+                  aset: fotoAhliGizi(r.ahliGizi.namaLengkap),
                   ikon: Icons.medical_services_rounded,
                   lebar: 56,
                   tinggi: 56,
@@ -679,7 +681,8 @@ class _KartuRiwayat extends StatelessWidget {
             const SizedBox(height: NutriCareSpacing.sm),
             Row(
               children: [
-                const FotoPlaceholder(
+                FotoPlaceholder(
+                  aset: fotoAhliGizi(r.ahliGizi.namaLengkap),
                   ikon: Icons.medical_services_rounded,
                   lebar: 48,
                   tinggi: 48,

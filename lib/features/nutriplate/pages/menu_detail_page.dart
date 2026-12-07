@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/foto.dart';
 import '../../../core/demo_session.dart';
 import '../../../core/design_tokens.dart';
 import '../../../core/format.dart';
@@ -268,9 +269,18 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
   Widget _buildHero() {
     final buka = _menu.stan.isBuka(DateTime.now());
     return FotoPlaceholder(
+      aset: fotoMenu(_menu.nama),
       tinggi: 260,
-      overlay: Padding(
+      overlay: Container(
         padding: const EdgeInsets.all(NutriCareSpacing.sm),
+        // Gelapkan bagian bawah supaya teks putih terbaca di atas foto.
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.center,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Color(0xB3000000)],
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -953,14 +963,19 @@ class KartuUlasan extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 16,
                 backgroundColor: NutriCareColors.mist,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 18,
-                  color: NutriCareColors.forest,
-                ),
+                backgroundImage: fotoPengulas(ulasan.namaTampil) == null
+                    ? null
+                    : AssetImage(fotoPengulas(ulasan.namaTampil)!),
+                child: fotoPengulas(ulasan.namaTampil) != null
+                    ? null
+                    : const Icon(
+                        Icons.person_rounded,
+                        size: 18,
+                        color: NutriCareColors.forest,
+                      ),
               ),
               const SizedBox(width: NutriCareSpacing.xs),
               Expanded(

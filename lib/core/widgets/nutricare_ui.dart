@@ -130,6 +130,7 @@ class FotoPlaceholder extends StatelessWidget {
   final double lebar;
   final Widget? overlay;
   final BorderRadius? borderRadius;
+  final String? aset; // foto; tanpa ini tampil gradasi + ikon
 
   const FotoPlaceholder({
     super.key,
@@ -138,6 +139,7 @@ class FotoPlaceholder extends StatelessWidget {
     this.lebar = double.infinity,
     this.overlay,
     this.borderRadius,
+    this.aset,
   });
 
   @override
@@ -145,6 +147,7 @@ class FotoPlaceholder extends StatelessWidget {
     return Container(
       height: tinggi,
       width: lebar,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [NutriCareColors.wheat, NutriCareColors.sage],
@@ -157,7 +160,17 @@ class FotoPlaceholder extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Icon(ikon, size: 48, color: NutriCareColors.textOnBrand),
+          if (aset == null)
+            Icon(ikon, size: 48, color: NutriCareColors.textOnBrand)
+          else
+            Image.asset(
+              aset!,
+              fit: BoxFit.cover,
+              // Potret tinggi: geser ke atas supaya wajah tidak terpotong.
+              alignment: const Alignment(0, -0.3),
+              errorBuilder: (_, _, _) =>
+                  Icon(ikon, size: 48, color: NutriCareColors.textOnBrand),
+            ),
           ?overlay,
         ],
       ),
