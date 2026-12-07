@@ -21,7 +21,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('NutriSight'));
+      await tester.tap(find.text('Nutrisight'));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -42,7 +42,7 @@ void main() {
         greaterThan(ukuranAwal),
       );
 
-      // Tombol NutriPlate menutup artikel lalu pindah ke tab NutriPlate.
+      // Tombol NutriPlate menutup artikel lalu membuka halaman NutriPlate.
       final tombol = find.text('Buka NutriPlate Kantin ITS');
       await tester.scrollUntilVisible(tombol, 300);
       await tester.ensureVisible(tombol);
@@ -51,10 +51,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ArtikelDetailPage), findsNothing);
-      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      // Dibuat oleh Fabian NRP <5026241087>
-      // Tab Home ditambahkan di posisi pertama, jadi NutriPlate = indeks 2.
-      expect(bar.selectedIndex, 2);
       expect(find.byType(NutriPlatePage), findsOneWidget);
     },
   );

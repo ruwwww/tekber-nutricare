@@ -56,6 +56,7 @@ class NutriCareApp extends StatelessWidget {
       title: 'NutriCare',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      navigatorObservers: [appRouteObserver],
       // Dibuat oleh M Erfan Zidni NRP 5026241177
       // Aplikasi mulai dari Login Akun (sampai Splash/Onboarding selesai).
       // Splash tetap menjadi alur normal; preview ahli gizi hanya untuk data lokal.

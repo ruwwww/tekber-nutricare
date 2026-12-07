@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/widgets/user_avatar.dart';
+import '../app_routes.dart';
 import '../design_tokens.dart';
 
 // App bar konsisten untuk layar NutriPlate / Detail Menu / Dokter / Record.
@@ -52,17 +54,44 @@ class NutriCareAppBar extends StatelessWidget implements PreferredSizeWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const CircleAvatar(
-              radius: 20,
-              backgroundColor: NutriCareColors.mist,
-              child: Icon(
-                Icons.person_rounded,
-                color: NutriCareColors.forest,
-              ),
+            UserAvatar(
+              onTap: () => Navigator.pushNamed(context, AppRoutes.profil),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+// Tema warna Figma untuk layar NutriPlate / Dokter / Record, tanpa mengubah
+// tema layar anggota lain.
+class NutriCareTheme extends StatelessWidget {
+  final Widget child;
+
+  const NutriCareTheme({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final dasar = nutriCareTheme();
+    return Theme(
+      data: dasar.copyWith(
+        chipTheme: dasar.chipTheme.copyWith(
+          showCheckmark: false,
+          backgroundColor: NutriCareColors.surface,
+          selectedColor: NutriCareColors.forest,
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
+          labelStyle: NutriCareText.caption.copyWith(
+            color: WidgetStateColor.resolveWith(
+              (s) => s.contains(WidgetState.selected)
+                  ? NutriCareColors.textOnBrand
+                  : NutriCareColors.textPrimary,
+            ),
+          ),
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -122,8 +151,8 @@ class FotoPlaceholder extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: borderRadius ??
-            BorderRadius.circular(NutriCareRadius.input),
+        borderRadius:
+            borderRadius ?? BorderRadius.circular(NutriCareRadius.input),
       ),
       child: Stack(
         fit: StackFit.expand,

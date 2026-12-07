@@ -97,11 +97,8 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
   Future<void> _bukaDetail(Menu menu) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => MenuDetailPage(
-          menu: menu,
-          repository: _repo,
-          session: _session,
-        ),
+        builder: (_) =>
+            MenuDetailPage(menu: menu, repository: _repo, session: _session),
       ),
     );
     _muat(); // rating/sisa kalori bisa berubah setelah dari detail
@@ -129,9 +126,11 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const NutriCareAppBar(title: 'NutriPlate'),
-      body: RefreshIndicator(onRefresh: _muat, child: _buildBody()),
+    return NutriCareTheme(
+      child: Scaffold(
+        appBar: const NutriCareAppBar(title: 'NutriPlate'),
+        body: RefreshIndicator(onRefresh: _muat, child: _buildBody()),
+      ),
     );
   }
 
@@ -152,9 +151,7 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
 
     final tersaring = _tersaring;
     final rekomendasi = pilihRekomendasi(tersaring, _sisaKalori);
-    final lainnya = tersaring
-        .where((m) => m.id != rekomendasi?.id)
-        .toList();
+    final lainnya = tersaring.where((m) => m.id != rekomendasi?.id).toList();
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -183,8 +180,6 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
         _buildPencarian(),
         const SizedBox(height: NutriCareSpacing.sm),
         _buildChipWaktuMakan(),
-        const SizedBox(height: NutriCareSpacing.xs),
-        _buildChipTag(),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Tampilkan menu berisiko'),
@@ -209,7 +204,10 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
                 ),
                 const SizedBox(width: NutriCareSpacing.xs),
                 Expanded(
-                  child: Text('Rekomendasi terbaik', style: NutriCareText.title),
+                  child: Text(
+                    'Rekomendasi terbaik',
+                    style: NutriCareText.title,
+                  ),
                 ),
                 Text(
                   'Cocok untukmu',
@@ -304,10 +302,7 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.shield_outlined,
-            color: NutriCareColors.sage,
-          ),
+          const Icon(Icons.shield_outlined, color: NutriCareColors.sage),
           const SizedBox(width: NutriCareSpacing.sm),
           Expanded(
             child: Text.rich(
@@ -319,7 +314,9 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
                     text: 'Alergi ${_session.daftarAlergi}',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const TextSpan(text: ' disaring otomatis. Sisa target energimu '),
+                  const TextSpan(
+                    text: ' disaring otomatis. Sisa target energimu ',
+                  ),
                   TextSpan(
                     text: '${formatRibuan(_sisaKalori)} kkal',
                     style: const TextStyle(fontWeight: FontWeight.w700),
@@ -378,16 +375,6 @@ class _NutriPlatePageState extends State<NutriPlatePage> {
                 onSelected: (_) => setState(() => _kategori = nilai),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChipTag() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
           Padding(
             padding: const EdgeInsets.only(right: NutriCareSpacing.xs),
             child: FilterChip(

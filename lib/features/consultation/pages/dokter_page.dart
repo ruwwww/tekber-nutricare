@@ -28,6 +28,7 @@ class _DokterPageState extends State<DokterPage> {
   JadwalSlot? _slotDipilih;
   bool _menyimpan = false;
   final _topik = TextEditingController();
+  final _kunciPanel = GlobalKey();
 
   final Map<String, String> _ketersediaan = {};
 
@@ -52,6 +53,7 @@ class _DokterPageState extends State<DokterPage> {
       final hasil = await widget.repository.ambilAhliGizi();
       setState(() {
         _ahliGizi = hasil;
+        _dipilih ??= hasil.isEmpty ? null : hasil.first;
         _loading = false;
       });
       _muatKetersediaan(hasil);
@@ -86,6 +88,25 @@ class _DokterPageState extends State<DokterPage> {
     }
   }
 
+  // Pilih ahli gizi lalu gulir ke panel tanggal & sesi.
+  void _pilihAhli(AhliGizi ahli) {
+    if (_dipilih?.id != ahli.id) {
+      setState(() {
+        _dipilih = ahli;
+        _slotDipilih = null;
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final panel = _kunciPanel.currentContext;
+      if (panel != null && panel.mounted) {
+        Scrollable.ensureVisible(
+          panel,
+          duration: const Duration(milliseconds: 300),
+        );
+      }
+    });
+  }
+
   Future<void> _konfirmasi() async {
     final ahli = _dipilih;
     final slot = _slotDipilih;
@@ -115,10 +136,10 @@ class _DokterPageState extends State<DokterPage> {
         _slotDipilih = null;
         _topik.clear();
       });
-      await Navigator.of(context).push(
+      // Alur prototype: kembali dari Record menuju Home, bukan ke Dokter.
+      Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) =>
-              ConsultationRecordPage(repository: widget.repository),
+          builder: (_) => ConsultationRecordPage(repository: widget.repository),
         ),
       );
     } on SlotPenuhException catch (e) {
@@ -135,9 +156,11 @@ class _DokterPageState extends State<DokterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const NutriCareAppBar(title: 'Dokter'),
-      body: RefreshIndicator(onRefresh: _muat, child: _buildBody()),
+    return NutriCareTheme(
+      child: Scaffold(
+        appBar: const NutriCareAppBar(title: 'Dokter'),
+        body: RefreshIndicator(onRefresh: _muat, child: _buildBody()),
+      ),
     );
   }
 
@@ -213,7 +236,8 @@ class _DokterPageState extends State<DokterPage> {
           )
         else
           for (final ahli in _ahliGizi) _buildKartuAhli(ahli),
-        if (_dipilih != null) _buildPanelBooking(_dipilih!),
+        if (_dipilih != null)
+          KeyedSubtree(key: _kunciPanel, child: _buildPanelBooking(_dipilih!)),
       ],
     );
   }
@@ -329,10 +353,7 @@ class _DokterPageState extends State<DokterPage> {
                     ),
                   ),
                   FilledButton(
-                    onPressed: () => setState(() {
-                      _dipilih = dipilih ? null : ahli;
-                      _slotDipilih = null;
-                    }),
+                    onPressed: () => _pilihAhli(ahli),
                     child: const Text('Pilih jadwal konsultasi'),
                   ),
                 ],
@@ -415,7 +436,9 @@ class _DokterPageState extends State<DokterPage> {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: _slotDipilih == null || _menyimpan ? null : _konfirmasi,
+              onPressed: _slotDipilih == null || _menyimpan
+                  ? null
+                  : _konfirmasi,
               icon: _menyimpan
                   ? const SizedBox(
                       width: 18,

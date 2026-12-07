@@ -125,80 +125,82 @@ class _ConsultationRecordPageState extends State<ConsultationRecordPage> {
     final selesai = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            NutriCareSpacing.lg,
-            NutriCareSpacing.lg,
-            NutriCareSpacing.lg,
-            NutriCareSpacing.lg + MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Reschedule Jadwal', style: NutriCareText.title),
-                Text(
-                  r.ahliGizi.namaLengkap,
-                  style: NutriCareText.caption.copyWith(
-                    color: NutriCareColors.textSecondary,
+      builder: (context) => NutriCareTheme(
+        child: StatefulBuilder(
+          builder: (context, setSheetState) => Padding(
+            padding: EdgeInsets.fromLTRB(
+              NutriCareSpacing.lg,
+              NutriCareSpacing.lg,
+              NutriCareSpacing.lg,
+              NutriCareSpacing.lg + MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Reschedule Jadwal', style: NutriCareText.title),
+                  Text(
+                    r.ahliGizi.namaLengkap,
+                    style: NutriCareText.caption.copyWith(
+                      color: NutriCareColors.textSecondary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: NutriCareSpacing.sm),
-                SlotPicker(
-                  repository: widget.repository,
-                  ahliGizi: r.ahliGizi,
-                  jadwalIdDikecualikan: r.jadwalId,
-                  onSlotDipilih: (slot) =>
-                      setSheetState(() => slotBaru = slot),
-                ),
-                TextField(
-                  controller: alasan,
-                  decoration: const InputDecoration(
-                    labelText: 'Alasan reschedule (opsional)',
-                    border: OutlineInputBorder(),
+                  const SizedBox(height: NutriCareSpacing.sm),
+                  SlotPicker(
+                    repository: widget.repository,
+                    ahliGizi: r.ahliGizi,
+                    jadwalIdDikecualikan: r.jadwalId,
+                    onSlotDipilih: (slot) =>
+                        setSheetState(() => slotBaru = slot),
                   ),
-                ),
-                const SizedBox(height: NutriCareSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: slotBaru == null || menyimpan
-                        ? null
-                        : () async {
-                            setSheetState(() => menyimpan = true);
-                            try {
-                              await widget.repository.reschedule(
-                                reservasiId: r.id,
-                                jadwalIdBaru: slotBaru!.id,
-                                alasan: alasan.text.trim(),
-                              );
-                              if (context.mounted) {
-                                Navigator.pop(context, true);
-                              }
-                            } on SlotPenuhException catch (e) {
-                              if (context.mounted) {
-                                tampilkanSnackBar(context, e.pesan);
-                              }
-                              setSheetState(() {
-                                menyimpan = false;
-                                slotBaru = null;
-                              });
-                            } catch (e) {
-                              if (context.mounted) {
-                                tampilkanSnackBar(
-                                  context,
-                                  'Gagal reschedule: $e',
+                  TextField(
+                    controller: alasan,
+                    decoration: const InputDecoration(
+                      labelText: 'Alasan reschedule (opsional)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: NutriCareSpacing.md),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: slotBaru == null || menyimpan
+                          ? null
+                          : () async {
+                              setSheetState(() => menyimpan = true);
+                              try {
+                                await widget.repository.reschedule(
+                                  reservasiId: r.id,
+                                  jadwalIdBaru: slotBaru!.id,
+                                  alasan: alasan.text.trim(),
                                 );
+                                if (context.mounted) {
+                                  Navigator.pop(context, true);
+                                }
+                              } on SlotPenuhException catch (e) {
+                                if (context.mounted) {
+                                  tampilkanSnackBar(context, e.pesan);
+                                }
+                                setSheetState(() {
+                                  menyimpan = false;
+                                  slotBaru = null;
+                                });
+                              } catch (e) {
+                                if (context.mounted) {
+                                  tampilkanSnackBar(
+                                    context,
+                                    'Gagal reschedule: $e',
+                                  );
+                                }
+                                setSheetState(() => menyimpan = false);
                               }
-                              setSheetState(() => menyimpan = false);
-                            }
-                          },
-                    child: const Text('Simpan jadwal baru'),
+                            },
+                      child: const Text('Simpan jadwal baru'),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -224,9 +226,11 @@ class _ConsultationRecordPageState extends State<ConsultationRecordPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const NutriCareAppBar(title: 'Consultation Record'),
-      body: RefreshIndicator(onRefresh: _muat, child: _buildBody()),
+    return NutriCareTheme(
+      child: Scaffold(
+        appBar: const NutriCareAppBar(title: 'Consultation Record'),
+        body: RefreshIndicator(onRefresh: _muat, child: _buildBody()),
+      ),
     );
   }
 
@@ -321,15 +325,16 @@ class _ConsultationRecordPageState extends State<ConsultationRecordPage> {
         .length;
 
     return [
-      for (final r in aktif) _KartuAktif(
-        reservasi: r,
-        onBukaMeet: () => _bukaUrl(
-          r.linkMeeting!,
-          'Tautan Meet tidak bisa dibuka di perangkat ini.',
+      for (final r in aktif)
+        _KartuAktif(
+          reservasi: r,
+          onBukaMeet: () => _bukaUrl(
+            r.linkMeeting!,
+            'Tautan Meet tidak bisa dibuka di perangkat ini.',
+          ),
+          onReschedule: () => _reschedule(r),
+          onBatalkan: () => _batalkan(r),
         ),
-        onReschedule: () => _reschedule(r),
-        onBatalkan: () => _batalkan(r),
-      ),
       if (riwayat.isNotEmpty) ...[
         Row(
           children: [
@@ -742,6 +747,7 @@ class _KartuRiwayat extends StatelessWidget {
                     _BagianResume(
                       ikon: Icons.restaurant_outlined,
                       judul: 'RENCANA MAKAN', // K4
+                      centang: true,
                       isi:
                           '${resume.rencanaDiet}'
                           '${resume.targetAirMl != null ? '\nTarget asupan air putih: minimal ${formatDesimal(resume.targetAirMl! / 1000)} liter/hari mengingat aktivitas praktikum padat di lab.' : ''}',
@@ -768,8 +774,7 @@ class _KartuRiwayat extends StatelessWidget {
                               const SizedBox(width: NutriCareSpacing.xs),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       resume.namaFilePdf.isEmpty
@@ -852,11 +857,13 @@ class _BagianResume extends StatelessWidget {
   final IconData ikon;
   final String judul;
   final String isi;
+  final bool centang; // tiap baris diberi tanda centang (Figma)
 
   const _BagianResume({
     required this.ikon,
     required this.judul,
     required this.isi,
+    this.centang = false,
   });
 
   @override
@@ -887,7 +894,25 @@ class _BagianResume extends StatelessWidget {
             ],
           ),
           const SizedBox(height: NutriCareSpacing.xs),
-          Text(isi, style: NutriCareText.caption),
+          if (centang)
+            for (final baris in isi.split('\n').where((b) => b.isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.only(bottom: NutriCareSpacing.xxs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: NutriCareColors.leaf,
+                    ),
+                    const SizedBox(width: NutriCareSpacing.xs),
+                    Expanded(child: Text(baris, style: NutriCareText.caption)),
+                  ],
+                ),
+              )
+          else
+            Text(isi, style: NutriCareText.caption),
         ],
       ),
     );

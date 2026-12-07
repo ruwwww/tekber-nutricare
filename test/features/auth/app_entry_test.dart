@@ -2,6 +2,7 @@
 //
 // Tes sambungan auth ke aplikasi tim: Login -> Pilih Peran -> AppShell,
 // dan auth versi demo (mode memory).
+import 'package:nutricare/core/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutricare/app_shell.dart';
@@ -66,7 +67,7 @@ void main() {
     // -------------------------------------------------------------------------
 
     expect(find.byType(AppShell), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NutriBottomNav), findsOneWidget);
     // Layar auth sudah dibuang dari tumpukan.
     expect(find.byType(LoginScreen, skipOffstage: false), findsNothing);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);

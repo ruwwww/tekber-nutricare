@@ -115,57 +115,59 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
       context: context,
       isScrollControlled: true,
       builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) => Padding(
-            padding: EdgeInsets.fromLTRB(
-              NutriCareSpacing.lg,
-              NutriCareSpacing.lg,
-              NutriCareSpacing.lg,
-              NutriCareSpacing.lg + MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  milikSaya == null ? 'Tulis ulasan' : 'Ubah ulasan',
-                  style: NutriCareText.title,
-                ),
-                const SizedBox(height: NutriCareSpacing.sm),
-                Row(
-                  children: [
-                    for (var i = 1; i <= 5; i++)
-                      IconButton(
-                        tooltip: 'Beri rating $i',
-                        onPressed: () => setSheetState(() => rating = i),
-                        icon: Icon(
-                          i <= rating
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
-                          color: NutriCareColors.warning,
-                          size: 32,
+        return NutriCareTheme(
+          child: StatefulBuilder(
+            builder: (context, setSheetState) => Padding(
+              padding: EdgeInsets.fromLTRB(
+                NutriCareSpacing.lg,
+                NutriCareSpacing.lg,
+                NutriCareSpacing.lg,
+                NutriCareSpacing.lg + MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    milikSaya == null ? 'Tulis ulasan' : 'Ubah ulasan',
+                    style: NutriCareText.title,
+                  ),
+                  const SizedBox(height: NutriCareSpacing.sm),
+                  Row(
+                    children: [
+                      for (var i = 1; i <= 5; i++)
+                        IconButton(
+                          tooltip: 'Beri rating $i',
+                          onPressed: () => setSheetState(() => rating = i),
+                          icon: Icon(
+                            i <= rating
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
+                            color: NutriCareColors.warning,
+                            size: 32,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-                TextField(
-                  controller: controller,
-                  maxLines: 3,
-                  maxLength: 500,
-                  decoration: const InputDecoration(
-                    hintText: 'Ceritakan pengalamanmu (opsional)',
-                    border: OutlineInputBorder(),
+                    ],
                   ),
-                ),
-                const SizedBox(height: NutriCareSpacing.sm),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Kirim ulasan'),
+                  TextField(
+                    controller: controller,
+                    maxLines: 3,
+                    maxLength: 500,
+                    decoration: const InputDecoration(
+                      hintText: 'Ceritakan pengalamanmu (opsional)',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: NutriCareSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Kirim ulasan'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -195,27 +197,29 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.9,
-        builder: (context, scrollController) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(NutriCareSpacing.md),
-              child: Text(
-                'Ulasan anak ITS (${_ulasan.length})',
-                style: NutriCareText.title,
+      builder: (context) => NutriCareTheme(
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.7,
+          maxChildSize: 0.9,
+          builder: (context, scrollController) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(NutriCareSpacing.md),
+                child: Text(
+                  'Ulasan anak ITS (${_ulasan.length})',
+                  style: NutriCareText.title,
+                ),
               ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                controller: scrollController,
-                itemCount: _ulasan.length,
-                itemBuilder: (context, i) => KartuUlasan(ulasan: _ulasan[i]),
+              Expanded(
+                child: ListView.builder(
+                  controller: scrollController,
+                  itemCount: _ulasan.length,
+                  itemBuilder: (context, i) => KartuUlasan(ulasan: _ulasan[i]),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -223,41 +227,41 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const NutriCareAppBar(title: 'Detail menu'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          NutriCareSpacing.screenMargin,
-          0,
-          NutriCareSpacing.screenMargin,
-          NutriCareSpacing.xl,
-        ),
-        children: [
-          Chip(
-            avatar: const Icon(Icons.storefront_rounded, size: 18),
-            label: Text(_menu.stan.lokasiKantin),
-            backgroundColor: NutriCareColors.surface,
-            side: BorderSide.none,
+    return NutriCareTheme(
+      child: Scaffold(
+        appBar: const NutriCareAppBar(title: 'Detail menu'),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            NutriCareSpacing.screenMargin,
+            0,
+            NutriCareSpacing.screenMargin,
+            NutriCareSpacing.xl,
           ),
-          const SizedBox(height: NutriCareSpacing.xs),
-          _buildHero(),
-          const SizedBox(height: NutriCareSpacing.md),
-          _buildJudulHarga(),
-          const SizedBox(height: NutriCareSpacing.md),
-          _buildKesesuaian(),
-          if (_alergenCocok.isNotEmpty) ...[
+          children: [
+            Chip(
+              avatar: const Icon(Icons.storefront_rounded, size: 18),
+              label: Text(_menu.stan.lokasiKantin),
+              backgroundColor: NutriCareColors.surface,
+              side: BorderSide.none,
+            ),
+            const SizedBox(height: NutriCareSpacing.xs),
+            _buildHero(),
             const SizedBox(height: NutriCareSpacing.md),
-            _buildPeringatanAlergen(),
+            _buildJudulHarga(),
+            if (_alergenCocok.isNotEmpty) ...[
+              const SizedBox(height: NutriCareSpacing.md),
+              _buildPeringatanAlergen(),
+            ],
+            const SizedBox(height: NutriCareSpacing.md),
+            _buildNilaiGizi(),
+            const SizedBox(height: NutriCareSpacing.md),
+            _buildKomposisi(),
+            const SizedBox(height: NutriCareSpacing.md),
+            _buildUlasan(),
           ],
-          const SizedBox(height: NutriCareSpacing.md),
-          _buildNilaiGizi(),
-          const SizedBox(height: NutriCareSpacing.md),
-          _buildKomposisi(),
-          const SizedBox(height: NutriCareSpacing.md),
-          _buildUlasan(),
-        ],
+        ),
+        bottomNavigationBar: _buildBarBawah(),
       ),
-      bottomNavigationBar: _buildBarBawah(),
     );
   }
 
@@ -274,9 +278,7 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
               children: [
                 _BadgeHero(
                   teks: buka ? 'Buka' : 'Tutup',
-                  ikon: buka
-                      ? Icons.circle
-                      : Icons.do_not_disturb_on_rounded,
+                  ikon: buka ? Icons.circle : Icons.do_not_disturb_on_rounded,
                   warnaIkon: buka
                       ? NutriCareColors.leaf
                       : NutriCareColors.error,
@@ -354,13 +356,20 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
                 color: NutriCareColors.textSecondary,
               ),
             ),
+          const SizedBox(height: NutriCareSpacing.sm),
+          _buildKesesuaian(),
         ],
       ),
     );
   }
 
   Widget _buildKesesuaian() {
-    return NutriCard(
+    return Container(
+      padding: const EdgeInsets.all(NutriCareSpacing.sm),
+      decoration: BoxDecoration(
+        color: NutriCareColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(NutriCareRadius.input),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -710,28 +719,51 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  for (final entry in waktuMakanLabel.entries)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ChoiceChip(
-                          label: SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              entry.value,
-                              textAlign: TextAlign.center,
+              Container(
+                padding: const EdgeInsets.all(NutriCareSpacing.xxs),
+                decoration: BoxDecoration(
+                  color: NutriCareColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(NutriCareRadius.full),
+                ),
+                child: Row(
+                  children: [
+                    for (final entry in waktuMakanLabel.entries)
+                      Expanded(
+                        child: Material(
+                          color: _waktuMakan == entry.key
+                              ? NutriCareColors.forest
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(
+                            NutriCareRadius.full,
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(
+                              NutriCareRadius.full,
+                            ),
+                            onTap: () =>
+                                setState(() => _waktuMakan = entry.key),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: NutriCareSpacing.sm,
+                                horizontal: NutriCareSpacing.xxs,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  entry.value,
+                                  style: NutriCareText.caption.copyWith(
+                                    color: _waktuMakan == entry.key
+                                        ? NutriCareColors.textOnBrand
+                                        : NutriCareColors.textSecondary,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                          selected: _waktuMakan == entry.key,
-                          onSelected: (_) =>
-                              setState(() => _waktuMakan = entry.key),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: NutriCareSpacing.sm),
               Row(
@@ -828,36 +860,44 @@ class _Makro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text.rich(
-            TextSpan(
-              text: label,
-              style: NutriCareText.caption.copyWith(
-                color: NutriCareColors.textSecondary,
-              ),
-              children: [
-                TextSpan(
-                  text: ' $persen%',
-                  style: NutriCareText.overline.copyWith(color: warna),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.all(NutriCareSpacing.xs),
+        decoration: BoxDecoration(
+          color: NutriCareColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(NutriCareRadius.input),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text.rich(
+              TextSpan(
+                text: label,
+                style: NutriCareText.caption.copyWith(
+                  color: NutriCareColors.textSecondary,
                 ),
-              ],
+                children: [
+                  TextSpan(
+                    text: ' $persen%',
+                    style: NutriCareText.overline.copyWith(color: warna),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Text(
-            '${formatDesimal(gram)} g',
-            style: NutriCareText.title.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: NutriCareSpacing.xxs),
-          LinearProgressIndicator(
-            value: (persen / 100).clamp(0, 1),
-            color: warna,
-            backgroundColor: NutriCareColors.disabledBg,
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(NutriCareRadius.full),
-          ),
-        ],
+            Text(
+              '${formatDesimal(gram)} g',
+              style: NutriCareText.title.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: NutriCareSpacing.xxs),
+            LinearProgressIndicator(
+              value: (persen / 100).clamp(0, 1),
+              color: warna,
+              backgroundColor: NutriCareColors.disabledBg,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(NutriCareRadius.full),
+            ),
+          ],
+        ),
       ),
     );
   }

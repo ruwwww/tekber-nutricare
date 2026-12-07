@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'core/app_config.dart';
+import 'core/app_routes.dart';
+import 'core/widgets/bottom_nav.dart';
 import 'features/consultation/data/consultation_repository.dart';
 import 'features/consultation/data/in_memory_consultation_repository.dart';
 import 'features/consultation/data/supabase_consultation_repository.dart';
@@ -25,10 +27,15 @@ import 'features/tracking/pages/nutri_track_page.dart';
 // -----------------------------------------------------------------------------
 // Dibuat oleh Fabian NRP <5026241087>
 import 'features/home/pages/home_page.dart';
+import 'features/profile/pages/profile_page.dart';
+
 // -----------------------------------------------------------------------------
 
-// Shell navigasi SEMENTARA (NavigationBar) sampai shell resmi dibuat.
-// Tab pertama: Home (Fabian), lalu Nutri Track (pengganti Food Diary lama).
+// Memberi tahu AppShell saat pengguna kembali dari halaman di atasnya.
+final appRouteObserver = RouteObserver<PageRoute<dynamic>>();
+
+// Shell navigasi mahasiswa sesuai Figma. Tab: Home, Nutri Track, Nutrisight,
+// Profile. NutriPlate, Dokter, dan Record dibuka sebagai halaman biasa.
 class AppShell extends StatefulWidget {
   final NutriPlateRepository? nutriPlateRepository;
   final ConsultationRepository? consultationRepository;
@@ -51,7 +58,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with RouteAware {
   int _index = 0;
 
   late final NutriPlateRepository _nutriPlateRepo =
@@ -79,12 +86,12 @@ class _AppShellState extends State<AppShell> {
           ? SupabasePromoRepository()
           : InMemoryPromoRepository());
 
-  // Urutan tab: 0 Home, 1 Nutri Track, 2 NutriPlate, 3 Dokter, 4 Record,
-  // 5 NutriSight.
+  // Urutan tab: 0 Home, 1 Nutri Track, 2 Nutrisight, 3 Profile.
   void _pindahTab(int index) => setState(() {
     _index = index;
     // Dibuat oleh Fabian NRP <5026241087>
     if (index == 0) _homeRefresh++;
+    if (index == 3) _profilRefresh++;
   });
 
   // Dibuat oleh Fabian NRP <5026241087>
@@ -93,6 +100,50 @@ class _AppShellState extends State<AppShell> {
   // Dinaikkan setelah Home mencatat menu, supaya Nutri Track dimuat ulang.
   int _trackRefresh = 0;
   // ---------------------------------------------------------------------------
+  int _profilRefresh = 0;
+  bool _perluSegarkan = false;
+
+  Future<void> _buka(Route<void> rute) {
+    _perluSegarkan = true;
+    return Navigator.of(context).push(rute);
+  }
+
+  void _bukaHalaman(Widget halaman) =>
+      _buka(MaterialPageRoute<void>(builder: (_) => halaman));
+
+  void _bukaNutriPlate() =>
+      _bukaHalaman(NutriPlatePage(repository: _nutriPlateRepo));
+  void _bukaDokter() => _bukaHalaman(DokterPage(repository: _consultationRepo));
+  void _bukaRecord() =>
+      _bukaHalaman(ConsultationRecordPage(repository: _consultationRepo));
+
+  void _bukaScan() {
+    _perluSegarkan = true;
+    Navigator.of(context).pushNamed(AppRoutes.calorieScan);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final rute = ModalRoute.of(context);
+    if (rute is PageRoute) appRouteObserver.subscribe(this, rute);
+  }
+
+  @override
+  void didPopNext() {
+    if (!_perluSegarkan) return;
+    _perluSegarkan = false;
+    setState(() {
+      _homeRefresh++;
+      _trackRefresh++;
+    });
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,74 +156,39 @@ class _AppShellState extends State<AppShell> {
         refreshSignal: _homeRefresh,
         onCatatanBaru: () => setState(() => _trackRefresh++),
         onBukaNutriTrack: () => _pindahTab(1),
-        onBukaNutriPlate: () => _pindahTab(2),
-        onBukaDokter: () => _pindahTab(3),
-        onBukaRecord: () => _pindahTab(4),
-        onBukaNutriSight: () => _pindahTab(5),
+        onBukaNutriPlate: _bukaNutriPlate,
+        onBukaDokter: _bukaDokter,
+        onBukaRecord: _bukaRecord,
+        onBukaNutriSight: () => _pindahTab(2),
       ),
       // -----------------------------------------------------------------------
       // Dibuat oleh Azizah Alhasna NRP 5026241186
       NutriTrackPage(
         key: ValueKey('nutri-track-$_trackRefresh'),
-        onBukaNutriPlate: () => _pindahTab(2),
+        onBukaNutriPlate: _bukaNutriPlate,
       ),
       // -----------------------------------------------------------------------
-      NutriPlatePage(repository: _nutriPlateRepo),
-      DokterPage(repository: _consultationRepo),
-      ConsultationRecordPage(repository: _consultationRepo),
       // Dibuat oleh Fauzan Azura NRP 5026241161
       NutriSightPage(
         repository: _nutriSightRepo,
         promoRepository: _promoRepo,
-        onBukaNutriPlate: () => _pindahTab(2),
-        onBukaDokter: () => _pindahTab(3),
+        onBukaNutriPlate: _bukaNutriPlate,
+        onBukaDokter: _bukaDokter,
       ),
       // -----------------------------------------------------------------------
+      ProfilePage(
+        key: ValueKey('profil-$_profilRefresh'),
+        consultationRepository: _consultationRepo,
+        promoRepository: _promoRepo,
+      ),
     ];
 
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _pindahTab,
-        destinations: const [
-          // Dibuat oleh Fabian NRP <5026241087>
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          // -------------------------------------------------------------------
-          // Dibuat oleh Azizah Alhasna NRP 5026241186
-          NavigationDestination(
-            icon: Icon(Icons.edit_note_outlined),
-            selectedIcon: Icon(Icons.edit_note_rounded),
-            label: 'Nutri Track',
-          ),
-          // -------------------------------------------------------------------
-          NavigationDestination(
-            icon: Icon(Icons.restaurant_outlined),
-            selectedIcon: Icon(Icons.restaurant_rounded),
-            label: 'NutriPlate',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.medical_services_outlined),
-            selectedIcon: Icon(Icons.medical_services_rounded),
-            label: 'Dokter',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note_rounded),
-            label: 'Record',
-          ),
-          // Dibuat oleh Fauzan Azura NRP 5026241161
-          NavigationDestination(
-            icon: Icon(Icons.newspaper_outlined),
-            selectedIcon: Icon(Icons.newspaper_rounded),
-            label: 'NutriSight',
-          ),
-          // -------------------------------------------------------------------
-        ],
+      bottomNavigationBar: NutriBottomNav(
+        index: _index,
+        onPilih: _pindahTab,
+        onScan: _bukaScan,
       ),
     );
   }
