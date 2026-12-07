@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/foto.dart';
 import '../../../core/demo_session.dart';
 import '../../../core/design_tokens.dart';
 import '../../../core/format.dart';
@@ -31,6 +32,7 @@ class KartuRekomendasi extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FotoPlaceholder(
+                aset: fotoMenu(menu.nama),
                 tinggi: 180,
                 borderRadius: BorderRadius.circular(NutriCareRadius.input),
                 overlay: Padding(
@@ -100,9 +102,7 @@ class KartuRekomendasi extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(menu.nama, style: NutriCareText.title),
-                  ),
+                  Expanded(child: Text(menu.nama, style: NutriCareText.title)),
                   Text(
                     formatRupiah(menu.harga),
                     style: NutriCareText.title.copyWith(
@@ -273,6 +273,7 @@ class KartuMenu extends StatelessWidget {
                     width: 96,
                     height: 96,
                     child: FotoPlaceholder(
+                      aset: fotoMenu(menu.nama),
                       ikon: berisiko
                           ? Icons.no_food_rounded
                           : Icons.restaurant_rounded,
@@ -395,9 +396,7 @@ class KartuMenu extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      berisiko
-                          ? alergenCocok.first.keterangan
-                          : menu.deskripsi,
+                      berisiko ? alergenCocok.first.keterangan : menu.deskripsi,
                       style: NutriCareText.caption.copyWith(
                         color: NutriCareColors.textSecondary,
                       ),

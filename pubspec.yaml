@@ -65,6 +65,7 @@ flutter:
     - .env
     - assets/images/
     - assets/images/expert/
+    - assets/images/foto/
     # Dibuat oleh Fauzan Azura NRP 5026241161
     - assets/images/common/
     - assets/images/splash/

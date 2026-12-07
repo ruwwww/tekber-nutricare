@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/foto.dart';
 import '../../../core/design_tokens.dart';
 import '../../../core/format.dart';
 import '../../../core/widgets/app_states.dart';
@@ -260,7 +261,8 @@ class _DokterPageState extends State<DokterPage> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const FotoPlaceholder(
+                  FotoPlaceholder(
+                    aset: fotoAhliGizi(ahli.namaLengkap),
                     ikon: Icons.medical_services_rounded,
                     lebar: 64,
                     tinggi: 64,
