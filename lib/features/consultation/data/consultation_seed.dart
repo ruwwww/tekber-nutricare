@@ -122,5 +122,5 @@ ResumeKonsultasi seedResume() => const ResumeKonsultasi(
   targetAirMl: 2200,
   evaluasiLanjutanHari: 14,
   status: 'terbit',
-  pdfUrl: 'https://demo.nutricare.local/resume/Resume-Diet-Raka-Nov26.pdf',
+  pdfUrl: 'https://wcftlyslgkyqhmdbijfu.supabase.co/storage/v1/object/public/resume-konsultasi/Resume-Diet-Raka-Nov26.pdf',
 );
